@@ -1,7 +1,7 @@
 [project]
 name = "gpt-tokenizer"
 version = "0.1.0"
-description = "A from-scratch byte-level BPE tokenizer in Python, following Andrej Karpathy's tokenizer walkthrough."
+description = "Byte-level BPE tokenization from first principles in Python."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
