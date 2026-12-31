@@ -1,32 +1,32 @@
 # GPT Tokenizer From Scratch
 
-A hands-on implementation of a basic byte-level Byte Pair Encoding (BPE) tokenizer in Python, developed while following Andrej Karpathy's **Let's build the GPT Tokenizer** walkthrough.
+A byte-level Byte Pair Encoding (BPE) tokenizer implemented from first principles in Python.
 
-The notebook works through the BPE algorithm from UTF-8 bytes and pair-frequency counting to merge training, vocabulary construction, encoding, and decoding. The trained merge rules are also saved as a reusable tokenizer artifact and exposed through a small Python script with an interactive terminal interface.
+The repository follows Andrej Karpathy's **Let's build the GPT Tokenizer** walkthrough as a technical reference. It covers the progression from UTF-8 byte representation and pair-frequency counting to BPE training, vocabulary construction, encoding, and decoding. The trained tokenizer can also be used independently through a small Python script and an interactive terminal interface.
 
 ## What is implemented
 
-- UTF-8 byte-level representation, starting with the 256 possible byte values.
+- UTF-8 byte-level representation using the 256 possible byte values.
 - BPE training by repeatedly merging the most frequent adjacent pair.
-- A 1,024-entry vocabulary: 256 base byte tokens and 768 learned merges.
-- Encoding new text by applying the learned merge priorities.
+- A 1,024-token vocabulary consisting of 256 base byte tokens and 768 learned merges.
+- Encoding text by applying the learned merge priorities.
 - Decoding token IDs back into UTF-8 text.
-- Saving the learned merges in `bpe_tokenizer.pkl`, separate from the larger training checkpoint.
-- An interactive terminal interface for encoding text, decoding token IDs, running round-trip checks, and viewing vocabulary information.
-- Exploratory notebook comparisons of regex pre-tokenization and the `tiktoken` library.
+- Saving the trained merge rules as a reusable tokenizer artifact.
+- An interactive terminal interface for encoding text, decoding token IDs, checking round-trip reconstruction, and viewing vocabulary information.
+- Notebook experiments with regex pre-tokenization and the `tiktoken` library for comparison.
 
 ## Repository contents
 
-| File | Purpose |
+| File | Description |
 | --- | --- |
-| `tokenization.ipynb` | Walkthrough of byte-level BPE training, vocabulary construction, encoding/decoding, and tokenizer experiments. |
-| `bpe_tokenizer.py` | Loads the trained tokenizer, exposes `encode()` and `decode()`, and provides an interactive terminal menu. |
-| `bpe_tokenizer.pkl` | Trained tokenizer artifact containing the base vocabulary size and learned merge rules. |
+| `tokenization.ipynb` | BPE training, vocabulary construction, encoding/decoding, and tokenizer experiments. |
+| `bpe_tokenizer.py` | Loads the trained tokenizer, exposes `encode()` and `decode()`, and provides the interactive terminal interface. |
+| `bpe_tokenizer.pkl` | Trained tokenizer data containing the base vocabulary size and learned merge rules. |
 | `pyproject.toml` / `uv.lock` | Python project metadata and locked dependencies. |
 
-## Using the trained tokenizer
+## Using the tokenizer
 
-The tokenizer script and `bpe_tokenizer.pkl` must be in the same directory.
+The script and `bpe_tokenizer.pkl` must be in the same directory.
 
 Run the interactive terminal interface:
 
@@ -36,12 +36,12 @@ python bpe_tokenizer.py
 
 The menu supports:
 
-1. Encode text into token IDs.
-2. Decode a list of token IDs into text.
-3. Encode and decode text to check that the original input is recovered.
-4. Display vocabulary and merge information.
+1. Encoding text into token IDs.
+2. Decoding token IDs back into text.
+3. Encoding and decoding text to check round-trip reconstruction.
+4. Viewing the vocabulary size and number of learned merges.
 
-The same functions can also be imported into another Python script:
+The tokenizer functions can also be imported into another Python script:
 
 ```python
 from bpe_tokenizer import encode, decode, vocab_size
@@ -57,29 +57,29 @@ print(decoded_text)
 print("Vocabulary size:", vocab_size)
 ```
 
-The standalone tokenizer uses Python's standard library. It does not need the notebook's training corpus or a new training run; the saved artifact supplies the learned merges.
+The standalone tokenizer uses Python's standard library and the committed tokenizer artifact. It does not require the training corpus or another training run.
 
-**Pickle note:** `bpe_tokenizer.pkl` is loaded with Python's `pickle` module. Only load this artifact from the trusted repository; loading an untrusted pickle can execute arbitrary code.
+**Pickle note:** The tokenizer artifact is loaded using Python's `pickle` module. Only load the artifact distributed with this trusted repository; loading an untrusted pickle can execute arbitrary code.
 
 ## Training and notebook
 
-The project uses [uv](https://docs.astral.sh/uv/) for its Python environment. To install the declared notebook dependencies:
+The project uses [uv](https://docs.astral.sh/uv/) for its Python environment. Install the notebook dependencies with:
 
 ```bash
 uv sync
 ```
 
-Open the notebook:
+Open the notebook with:
 
 ```bash
 uv run jupyter lab tokenization.ipynb
 ```
 
-The training cells expect a local `text.txt` file in the repository root. The raw corpus is not included in the repository. The committed `bpe_tokenizer.pkl` can be used directly without the corpus or rerunning training.
+The training cells expect a local `text.txt` file in the repository root. The raw corpus and training checkpoint are not included. The committed `bpe_tokenizer.pkl` can be used directly without the corpus or rerunning training.
 
 ## Training snapshot
 
-In the recorded training run:
+The recorded training run produced the following results:
 
 | Measurement | Result |
 | --- | ---: |
@@ -89,17 +89,21 @@ In the recorded training run:
 | Encoded training sequence | 2,253,395 token IDs |
 | Average input bytes per token | 2.335 |
 
-The final value is the ratio of input UTF-8 bytes to resulting token IDs for this training corpus. It is a basic measure of sequence reduction, not a claim about compressed file size or performance on other datasets.
+The final value is the ratio of input UTF-8 bytes to resulting token IDs for this training corpus. It measures sequence reduction, not compressed file size or expected performance on other datasets.
 
 ## Scope
 
-This is an educational, from-scratch implementation of **basic byte-level BPE**. The final tokenizer applies learned byte-pair merges directly; it does not implement regex pre-tokenization or special-token handling, and it is not compatible with GPT-2/GPT-4 token IDs or their pretrained vocabularies.
+This implementation focuses on the core byte-level BPE algorithm. The final tokenizer applies learned byte-pair merges directly; it does not include regex pre-tokenization or special-token handling, and its token IDs are not compatible with GPT-2/GPT-4 pretrained vocabularies.
 
-The notebook includes small experiments with regex splitting and `tiktoken` for comparison, but those experiments are not part of the standalone tokenizer's encoding pipeline. The implementation prioritizes making the training and inference steps visible over optimized throughput.
+The notebook includes regex-splitting and `tiktoken` comparisons, but these are separate experiments rather than part of the standalone tokenizer's encoding pipeline. The implementation follows the algorithmic walkthrough and keeps the training and inference steps explicit rather than optimizing for throughput.
 
 ## Reference
 
 - Andrej Karpathy — [Let's build the GPT Tokenizer](https://www.youtube.com/watch?v=zduSFxRajkE)
 - [Andrej Karpathy's minBPE repository](https://github.com/karpathy/minbpe)
 
-This is an independent learning implementation developed while following the walkthrough. It is not the official `minbpe` or `tiktoken` implementation.
+The code in this repository is an independent implementation developed alongside the walkthrough; it is not the official `minbpe` or `tiktoken` implementation.
+
+## License
+
+The original code in this repository is released under the [MIT License](LICENSE). Dataset materials and other third-party content remain subject to their respective terms.
